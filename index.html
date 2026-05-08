@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portkilla</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="titlebar" id="titlebar">
+        <div class="titlebar__drag">
+          <img class="titlebar__logo" src="icon.png" alt="" width="28" height="28" />
+          <div class="titlebar__titles">
+            <span class="titlebar__name">Portkilla</span>
+            <span class="titlebar__sub">Network port monitor</span>
+          </div>
+        </div>
+        <div class="titlebar__controls win-no-drag">
+          <button type="button" class="win-btn win-btn--min" id="win-min" title="Minimize" aria-label="Minimize">
+            <span class="win-btn__glyph">—</span>
+          </button>
+          <button type="button" class="win-btn win-btn--max" id="win-max" title="Maximize" aria-label="Maximize">
+            <span class="win-btn__glyph win-btn__glyph--max" id="win-max-icon">□</span>
+          </button>
+          <button type="button" class="win-btn win-btn--close" id="win-close" title="Close to tray" aria-label="Close">
+            <span class="win-btn__glyph">✕</span>
+          </button>
+        </div>
+      </header>
+
+      <header class="hero">
+        <div class="hero__grid" aria-hidden="true"></div>
+        <div class="hero__orb hero__orb--a" aria-hidden="true"></div>
+        <div class="hero__orb hero__orb--b" aria-hidden="true"></div>
+        <div class="hero__content win-no-drag">
+          <div class="hero__title">
+            <span class="hero__brand">Portkilla</span>
+            <span class="hero__tag">Live socket map</span>
+          </div>
+          <div class="hero__actions">
+            <button type="button" class="btn btn--primary" id="btn-refresh">
+              <span class="btn__icon">↻</span>
+              Refresh
+            </button>
+            <label class="toggle">
+              <input type="checkbox" id="startup-toggle" />
+              <span class="toggle__ui"></span>
+              <span class="toggle__text">Start with Windows</span>
+            </label>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel--table" aria-label="Port list">
+          <div class="panel__head">
+            <h2>Listening ports</h2>
+            <input
+              type="search"
+              id="filter"
+              class="field"
+              placeholder="Filter by port, PID, or name..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="th-sort" data-sort="port" tabindex="0" role="button">
+                    Port <span class="sort-ind" data-ind="port"></span>
+                  </th>
+                  <th class="th-sort" data-sort="proto" tabindex="0" role="button">
+                    Protocol <span class="sort-ind" data-ind="proto"></span>
+                  </th>
+                  <th class="th-sort" data-sort="address" tabindex="0" role="button">
+                    Address <span class="sort-ind" data-ind="address"></span>
+                  </th>
+                  <th class="th-sort" data-sort="pid" tabindex="0" role="button">
+                    PID <span class="sort-ind" data-ind="pid"></span>
+                  </th>
+                  <th class="th-sort" data-sort="processName" tabindex="0" role="button">
+                    Process <span class="sort-ind" data-ind="processName"></span>
+                  </th>
+                  <th class="th-nosort">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="status-hint"></p>
+        </section>
+
+        <aside class="panel panel--side" aria-label="Details">
+          <div class="panel__head">
+            <h2>Info</h2>
+          </div>
+          <div class="info-block" id="info-empty">
+            <p class="muted">Select a row to view executable path and details.</p>
+          </div>
+          <div class="info-block info-block--detail is-hidden" id="info-detail">
+            <dl class="kv">
+              <dt>Port</dt>
+              <dd id="inf-port">—</dd>
+              <dt>Protocol</dt>
+              <dd id="inf-proto">—</dd>
+              <dt>PID</dt>
+              <dd id="inf-pid">—</dd>
+              <dt>Process name</dt>
+              <dd id="inf-name">—</dd>
+              <dt>Executable path</dt>
+              <dd id="inf-path" class="path-dd">—</dd>
+            </dl>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-open-folder" disabled>
+              Show in folder
+            </button>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="foot">
+        <span>Tip: click the tray icon to show or hide this window. Closing hides to the tray — use Quit from the tray menu to exit.</span>
+      </footer>
+    </div>
+
+    <div
+      id="port-loader"
+      class="port-loader is-hidden"
+      role="status"
+      aria-live="polite"
+      aria-busy="false"
+      aria-hidden="true"
+    >
+      <div class="port-loader__backdrop" aria-hidden="true"></div>
+      <div class="port-loader__card win-no-drag">
+        <div class="port-loader__icon-stage">
+          <div class="port-loader__orbit">
+            <span class="port-loader__orbit-ring"></span>
+            <span class="port-loader__orbit-ring port-loader__orbit-ring--delay"></span>
+          </div>
+          <div class="port-loader__icon-wrap">
+            <img class="port-loader__icon" src="icon.png" alt="" width="72" height="72" />
+          </div>
+        </div>
+        <p class="port-loader__title">Scanning ports</p>
+        <p class="port-loader__text">Reading netstat and resolving process names…</p>
+        <div class="port-loader__track" aria-hidden="true">
+          <div class="port-loader__track-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal-overlay is-hidden"
+      id="kill-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kill-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-sheet win-no-drag">
+        <div class="modal-sheet__glow" aria-hidden="true"></div>
+        <div class="modal-sheet__grid" aria-hidden="true"></div>
+        <header class="modal-sheet__head">
+          <img class="modal-sheet__logo" src="icon.png" alt="" width="44" height="44" />
+          <div class="modal-sheet__headtext">
+            <h2 class="modal-sheet__title" id="kill-modal-title">End process</h2>
+            <p class="modal-sheet__subtitle">Force terminate the owning process</p>
+          </div>
+        </header>
+        <div class="modal-sheet__body">
+          <p class="modal-sheet__lead">Are you sure you want to end this process?</p>
+          <dl class="modal-kv">
+            <dt>Port</dt>
+            <dd id="kill-modal-port" class="mono">—</dd>
+            <dt>PID</dt>
+            <dd id="kill-modal-pid" class="mono">—</dd>
+            <dt>Process</dt>
+            <dd id="kill-modal-name">—</dd>
+          </dl>
+          <p class="modal-sheet__warn">
+            Ending critical or system processes may make Windows unstable or disconnect services.
+          </p>
+        </div>
+        <footer class="modal-sheet__foot">
+          <button type="button" class="btn modal-foot-btn" id="kill-modal-cancel">Cancel</button>
+          <button type="button" class="btn btn--danger modal-foot-btn" id="kill-modal-confirm">End process</button>
+        </footer>
+      </div>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
