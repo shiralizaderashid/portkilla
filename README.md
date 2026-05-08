@@ -154,3 +154,7 @@ Issues and pull requests are welcome. If you change UI or IPC, keep **context is
 
 Built for developers who are tired of guessing which process stole their port.  
 If Portkilla saved you a debugging session, consider leaving a **star** on the repo.
+
+---
+
+> This project was created by the author with assistance from AI tools.
